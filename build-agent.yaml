@@ -5,6 +5,19 @@ metadata:
     app: spring-build-ci
 spec:
   containers:
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:v1.24.0-debug
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: container
+          value: docker
+      command:
+        - sleep
+      args:
+        - 99d
+      volumeMounts:
+        - name: jenkins-docker-cfg
+          mountPath: /kaniko/.docker
     - name: maven
       image: maven:alpine
       command:
@@ -43,3 +56,11 @@ spec:
     - name: trivycache
       hostPath:
         path: /tmp/trivycache/
+    - name: jenkins-docker-cfg
+      projected:
+        sources:
+          - secret:
+              name: regcred
+              items:
+                - key: .dockerconfigjson
+                  path: config.json
