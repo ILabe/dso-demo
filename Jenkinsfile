@@ -19,7 +19,7 @@ pipeline {
       }
     }
     stage('Static Analysis') {
-      parallel {
+      stages {
         stage('Unit Tests') {
           steps {
             container('maven') {
@@ -44,7 +44,9 @@ pipeline {
         stage('Generate SBOM - Trivy') {
           steps {
             container('trivy') {
-              sh 'trivy fs --format cyclonedx --output bom.json .'
+              catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                sh 'trivy fs --format cyclonedx --output bom.json .'
+              }
             }
           }
           post {

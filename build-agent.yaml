@@ -55,7 +55,9 @@ spec:
         - name: TRIVY_CACHE_DIR
           value: /tmp/trivycache
       volumeMounts:
-        - mountPath: /tmp/trivycache/
+        - mountPath: /root/.m2/
+          name: m2
+        - mountPath: /root/.cache/trivy/
           name: trivycache
   volumes:
     - name: m2
